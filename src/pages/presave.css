@@ -177,19 +177,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 10px 16px;
-    border: 1px solid #465752;
+    gap: 10px;
+    width: min(100%, 350px);
+    min-height: 56px;
+    padding: 12px 10px;
+    border: 1px solid #78958d;
     border-radius: 999px;
-    background: #26302d;
+    background: #344741;
     color: #f1f2ec;
-    font: 600 .85rem/1.25 Arial, sans-serif;
+    font: 700 1rem/1.25 Arial, sans-serif;
     cursor: pointer;
     animation: presave-shortcut-enter .3s ease-out both;
   }
-  .presave-shortcut svg { flex-shrink: 0; color: #a3c7c1; }
+  .presave-shortcut svg { width: 22px; height: 22px; flex-shrink: 0; color: #a3c7c1; }
   .presave-shortcut:focus-visible { outline: 2px solid #a3c7c1; outline-offset: 3px; }
 }
 @keyframes presave-shortcut-enter {
