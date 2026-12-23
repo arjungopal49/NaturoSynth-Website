@@ -45,7 +45,7 @@
   border-radius: 12px;
   text-align: left;
 }
-.presave-notification-label { margin: 0 0 8px; padding: 0 8px; color: #a3c7c1; font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
+.presave-page .presave-notification-label { font-family: Arial, sans-serif; font-weight: 400; margin: 0 0 8px; padding: 0 8px; color: #a3c7c1; font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
 .presave-signup-context { margin: 0 8px 12px; color: #bac5c0; line-height: 1.5; font-size: .85rem; }
 .presave-form { min-width: 0; }
 .presave-form iframe { display: block; border: 0; width: 100%; max-width: 100%; }
@@ -143,5 +143,59 @@
     align-items: start;
     max-width: 858px;
   }
-  .presave-page--campaign .presave-notifications { margin: clamp(24px, 8vh, 72px) 0 0; max-width: none; }
+  .presave-page--campaign .presave-notifications { margin: 0; padding-top: 12px; max-width: none; }
+}
+
+/* Reserve a separate bottom dock so the shortcut never overlaps provider controls. */
+.presave-shortcut-dock { display: none; }
+.presave-notifications { scroll-margin-top: 12px; }
+@media (max-width: 799px) {
+  .presave-shell--shortcut {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #111;
+  }
+  .presave-shell--shortcut .presave-scrollport {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .presave-shell--shortcut .presave-page { min-height: 100%; }
+  .presave-shortcut-dock {
+    display: flex;
+    order: 1;
+    flex: none;
+    justify-content: center;
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #111;
+  }
+  .presave-shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #465752;
+    border-radius: 999px;
+    background: #26302d;
+    color: #f1f2ec;
+    font: 600 .85rem/1.25 Arial, sans-serif;
+    cursor: pointer;
+    animation: presave-shortcut-enter .3s ease-out both;
+  }
+  .presave-shortcut svg { flex-shrink: 0; color: #a3c7c1; }
+  .presave-shortcut:focus-visible { outline: 2px solid #a3c7c1; outline-offset: 3px; }
+}
+@keyframes presave-shortcut-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presave-shortcut { animation: none; }
 }

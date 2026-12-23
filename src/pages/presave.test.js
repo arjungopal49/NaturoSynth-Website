@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { getDocs, Timestamp } from 'firebase/firestore/lite';
 import Presave from './presave';
@@ -142,4 +142,84 @@ test('future promoted release immediately replaces the campaign at the release b
   act(() => jest.advanceTimersByTime(1000));
   expect(screen.getByTitle('Pre-save Next song on PUSH.fm')).toHaveAttribute('src', 'https://push.fm/ps/next-song');
   expect(screen.queryByTitle('Pre-save Chance With You on PUSH.fm')).not.toBeInTheDocument();
+});
+
+describe('mobile notification shortcut', () => {
+  let observeSection;
+  let mobile;
+  let reducedMotion;
+  let originalMatchMedia;
+  let originalObserver;
+
+  beforeEach(() => {
+    jest.setSystemTime(releaseTime - 60000);
+    mobile = true;
+    reducedMotion = false;
+    originalMatchMedia = window.matchMedia;
+    originalObserver = window.IntersectionObserver;
+    window.matchMedia = jest.fn(query => ({
+      matches: query.includes('reduced-motion') ? reducedMotion : mobile,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn()
+    }));
+    window.IntersectionObserver = jest.fn(callback => {
+      observeSection = (isIntersecting, top) => act(() => callback([{
+        isIntersecting, boundingClientRect: { top }, rootBounds: { bottom: 700 }
+      }]));
+      return { observe: jest.fn(), disconnect: jest.fn() };
+    });
+  });
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+    window.IntersectionObserver = originalObserver;
+  });
+
+  test.each(['/presave', '/presave/chance-with-you'])('delays, scrolls, hides and returns on %s', async route => {
+    await openRoute(route, [chance]);
+    const section = screen.getByRole('region', { name: 'Release notifications' });
+    section.scrollIntoView = jest.fn();
+    const shortcut = () => screen.queryByRole('button', { name: 'Get notified when it drops' });
+
+    observeSection(false, 900);
+    act(() => jest.advanceTimersByTime(1999));
+    expect(shortcut()).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(1));
+    expect(shortcut()).toBeInTheDocument();
+    expect(window.IntersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
+      root: section.closest('.presave-scrollport'), rootMargin: '0px 0px -80px 0px'
+    });
+    fireEvent.click(shortcut());
+    expect(section.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+    expect(section).toHaveFocus();
+    observeSection(true, 100);
+    expect(shortcut()).not.toBeInTheDocument();
+    observeSection(false, -800);
+    expect(shortcut()).not.toBeInTheDocument();
+    observeSection(false, 900);
+    expect(shortcut()).toBeInTheDocument();
+
+    reducedMotion = true;
+    fireEvent.click(shortcut());
+    expect(section.scrollIntoView).toHaveBeenLastCalledWith({ block: 'start', behavior: 'auto' });
+    await act(async () => jest.advanceTimersByTime(58000));
+    expect(shortcut()).not.toBeInTheDocument();
+    expect(screen.getByTitle('NaturoSynth Song Drop Waitlist')).toBeInTheDocument();
+  });
+
+  test('does not activate on desktop', async () => {
+    mobile = false;
+    await openRoute('/presave', [chance]);
+    act(() => jest.advanceTimersByTime(2500));
+    expect(window.IntersectionObserver).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Get notified when it drops' })).not.toBeInTheDocument();
+  });
+
+  test('does not activate without a campaign or notification form', async () => {
+    await openRoute('/presave/missing', [chance]);
+    await openRoute('/presave', [old]);
+    act(() => jest.advanceTimersByTime(2500));
+    expect(window.IntersectionObserver).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Get notified when it drops' })).not.toBeInTheDocument();
+  });
 });
