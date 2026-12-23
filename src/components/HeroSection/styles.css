@@ -257,3 +257,6 @@
     font-size: 1.1rem;
   }
 }
+.hero-release-section .release-actions { width: 100%; align-items: center; }
+.hero-release-section .release-embed { max-width: 100%; }
+.hero-release-section .release-art-placeholder { border-radius: 15px; }

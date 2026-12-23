@@ -553,3 +553,8 @@ body.discography-active .pin-spacer {
     font-size: clamp(1.2rem, 5vw, 1.6rem);
   }
 }
+.release-info-content .release-actions { align-items: flex-start; margin-bottom: 1.3rem; }
+.release-info-content .release-action-links { justify-content: flex-start; }
+.release-cover-button { position: relative; }
+.release-info-content .release-chip-link { min-height: 36px; display: inline-flex; align-items: center; }
+.release-cover.release-art-placeholder { display: grid; }

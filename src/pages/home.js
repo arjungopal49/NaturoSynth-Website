@@ -6,18 +6,20 @@ import BandMembersSection from "../components/BandMembersSection/BandMembersSect
 import SocialLogos from "../components/Socials/SocialLogos";
 import Footer from "../components/Footer/Footer";
 import './styles.css';
+import useReleases from '../utils/useReleases';
 
 const Home = () => {
+    const { releases, now } = useReleases();
     return (
         <div className='home-redesign'>
             {/* Hero Section - First impression with band identity + visualizer */}
-            <HeroSection />
+            <HeroSection releases={releases} now={now} />
             
             {/* Live Performance Video + Upcoming Shows - Promote shows */}
             <VideoSection />
             
             {/* Music Catalog - Full discography */}
-            <MusicSection />
+            <MusicSection releases={releases} now={now} />
             
             {/* Band Members - Meet the team */}
             <BandMembersSection />

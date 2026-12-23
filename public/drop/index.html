@@ -86,7 +86,7 @@
     <div class="form">
       <iframe
         title="NaturoSynth Song Drop Waitlist"
-        data-tally-src="https://tally.so/embed/7XlZ72?alignLeft=0&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+        id="notification-signup-frame"
         loading="lazy"
         width="100%"
         height="550"
@@ -100,8 +100,7 @@
     </footer>
   </main>
 
-  <script async
-    src="https://tally.so/widgets/embed.js">
-  </script>
+  <script src="/notification-signup.js"></script>
+  <script>NaturoSynthSignup.mount(document.getElementById("notification-signup-frame"));</script>
 </body>
 </html>

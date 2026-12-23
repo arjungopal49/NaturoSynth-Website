@@ -1,0 +1,27 @@
+.release-actions { display: flex; flex-direction: column; align-items: stretch; gap: .75rem; max-width: 100%; }
+.release-action-links { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.release-platforms, .release-action-message { margin: 0; font-size: .9rem; color: #fff; }
+.release-platforms { display: flex; align-items: center; justify-content: center; gap: .45rem; flex-wrap: wrap; }
+.release-embed { width: min(100%, 440px); margin: 0 auto; color: #fff; }
+.release-embed summary { cursor: pointer; padding: .65rem; text-decoration: underline; }
+.release-embed-content { display: flex; flex-direction: column; gap: .6rem; }
+.release-embed iframe { width: 100%; height: min(680px, 70vh); min-height: 360px; border: 0; border-radius: 8px; background: #191919; }
+.release-embed a { color: #fff; text-decoration: underline; }
+.release-actions a:focus-visible, .release-embed summary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.release-art-placeholder { display: grid; place-items: center; width: 100%; aspect-ratio: 1; background: #1a1a1a; color: #fff; text-align: center; padding: 1rem; box-sizing: border-box; font-family: 'Staatliches', sans-serif; font-size: clamp(1.1rem, 3vw, 2rem); }
+.release-upcoming-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: .5rem .35rem;
+  text-align: center;
+  background: rgba(0,0,0,.88);
+  color: #fff;
+  font-family: "Staatliches", sans-serif;
+  line-height: 1.2;
+  font-size: clamp(.85rem, 2vw, 1.1rem);
+  pointer-events: none;
+}
+.release-item > a { display: block; }
+.release-item > a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }

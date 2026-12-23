@@ -1,63 +1,26 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore/lite';
-import { db } from '../../firebase';
+import { selectFeaturedRelease, formatReleaseDate, isUpcoming, safeUrl } from '../../utils/releases';
+import ReleaseActions from '../ReleaseActions/ReleaseActions';
 import { optimizeCloudinaryVideoUrl } from '../../cloudinary';
 import './styles.css';
 
 // Import band photo as background
 const bandPhoto = require('../../data/Pictures/Performances/2026_01_24_BeatKitchen/BK1.jpg');
 
-const HeroSection = () => {
-  const [release, setRelease] = useState(null);
-  const [isFutureRelease, setIsFutureRelease] = useState(false);
-  const [violinClip, setViolinClip] = useState(null);
-  const [droneClip, setDroneClip] = useState(null);
+const HeroSection = ({ releases, now }) => {
+  const release = selectFeaturedRelease(releases, now);
+  const isFutureRelease = release && isUpcoming(release, now);
+  const violinClip = optimizeCloudinaryVideoUrl(release?.violin_clip);
+  const droneClip = optimizeCloudinaryVideoUrl(release?.drone_clip);
   const [isHovering, setIsHovering] = useState(false);
   const [activeClip, setActiveClip] = useState('violin'); // 'violin' or 'drone'
   const violinVideoRef = useRef(null);
   const droneVideoRef = useRef(null);
 
   useEffect(() => {
-    const fetchLatestRelease = async () => {
-      try {
-        const q = query(
-          collection(db, 'releases'),
-          orderBy('release_date', 'desc'),
-          limit(1)
-        );
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-          const latestRelease = querySnapshot.docs[0].data();
-          
-          // Check if release date is in the future
-          const releaseDate = latestRelease.release_date?.toDate 
-            ? latestRelease.release_date.toDate() 
-            : new Date(latestRelease.release_date);
-          
-          const now = new Date();
-          const isFuture = releaseDate > now;
-          
-          setIsFutureRelease(isFuture);
-          setRelease(latestRelease);
-
-          // Get video clips from the release and optimize them
-          if (latestRelease.violin_clip) {
-            const optimizedViolinUrl = optimizeCloudinaryVideoUrl(latestRelease.violin_clip);
-            setViolinClip(optimizedViolinUrl);
-          }
-          if (latestRelease.drone_clip) {
-            const optimizedDroneUrl = optimizeCloudinaryVideoUrl(latestRelease.drone_clip);
-            setDroneClip(optimizedDroneUrl);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching latest release for hero:', error);
-      }
-    };
-
-    fetchLatestRelease();
-  }, []);
+    setIsHovering(false);
+    setActiveClip('violin');
+  }, [release?.id]);
 
   const handleMouseEnter = () => {
     if (!violinClip || !droneClip) return;
@@ -161,31 +124,21 @@ const HeroSection = () => {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              {release.cover_art_url && (
+              {safeUrl(release.cover_art_url) ? (
                 <img 
-                  src={release.cover_art_url} 
+                  src={safeUrl(release.cover_art_url)}
                   alt={`${release.name} cover art`}
                   className="hero-album-cover-centered"
                 />
-              )}
+              ) : <div className="release-art-placeholder">{release.name}</div>}
             </div>
 
             <div className="hero-release-info-centered">
               <h3 className="hero-release-name-centered">{release.name}</h3>
+              {isFutureRelease && <p className="hero-release-date-centered">Coming {formatReleaseDate(release)}</p>}
             </div>
 
-            {release.stream_link && (
-              <motion.a 
-                href={release.stream_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hero-stream-button-centered"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {isFutureRelease ? 'Pre-Save Now' : 'Listen Now'}
-              </motion.a>
-            )}
+            <ReleaseActions key={release.id} release={release} now={now} hero linkClassName="hero-stream-button-centered" />
           </div>
         )}
       </div>

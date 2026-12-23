@@ -1,52 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { collection, query, orderBy, getDocs } from 'firebase/firestore/lite';
-import { db } from '../../firebase';
+import { Link } from 'react-router-dom';
+import { formatReleaseDate, getReleaseActions, getReleaseTime, safeUrl, visibleReleases } from '../../utils/releases';
+import '../ReleaseActions/styles.css';
 import './styles.css';
 
-const MusicSection = () => {
-  const [releases, setReleases] = useState([]);
-
-  useEffect(() => {
-    const fetchReleases = async () => {
-      const q = query(
-        collection(db, 'releases'),
-        orderBy('release_date', 'desc')
-      );
-      const querySnapshot = await getDocs(q);
-      const releasesData = querySnapshot.docs.map(doc => doc.data());
-      setReleases(releasesData);
-    };
-    
-    fetchReleases();
-  }, []);
-
+const MusicSection = ({ releases, now }) => {
+  const catalog = visibleReleases(releases).sort((a, b) =>
+    (getReleaseTime(b.release_date) ?? -Infinity) - (getReleaseTime(a.release_date) ?? -Infinity)
+  );
   return (
     <div className="music-section-new">
-      <h1 className="music-section-title">
-        DISCOGRAPHY
-      </h1>
-      
+      <h1 className="music-section-title">DISCOGRAPHY</h1>
       <div className="releases-grid">
-        {releases.map((release, index) => (
-          <motion.a 
-            href={release.stream_link} 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            key={index}
-            className="release-item"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.3 }}
-          >
+        {catalog.map(release => {
+          const { upcoming, links } = getReleaseActions(release, now);
+          const artwork = safeUrl(release.cover_art_url);
+          const content = (
             <div className="album-cover-container">
-              <img 
-                src={release.cover_art_url} 
-                alt={`${release.name || 'Release'}`} 
-                className="album-cover-image" 
-              />
+              {artwork ? <img src={artwork} alt={release.name || 'Release'} className="album-cover-image" />
+                : <div className="release-art-placeholder">{release.name || 'Release'}</div>}
+              {upcoming && <span className="release-upcoming-label">Coming {formatReleaseDate(release)}</span>}
             </div>
-          </motion.a>
-        ))}
+          );
+          const url = links[0]?.url;
+          return <motion.div key={release.id} className="release-item" whileHover={{ scale: 1.05 }} transition={{ duration: .3 }}>
+            {url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={release.name + ' ? ' + links[0].label}>{content}</a>
+              : <Link to="/discography" aria-label={release.name + ' ? release details'}>{content}</Link>}
+          </motion.div>;
+        })}
       </div>
     </div>
   );
