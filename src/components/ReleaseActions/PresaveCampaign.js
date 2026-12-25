@@ -11,6 +11,7 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
   const measureRef = useRef(null);
   const lastStatus = useRef('');
   const [position, setPosition] = useState(null);
+  const [initialPending, setInitialPending] = useState(Boolean(prototype));
   const [trace, setTrace] = useState([]);
 
   const record = useCallback((message) => {
@@ -22,6 +23,7 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
     disabled.current = true;
     clearTimeout(loadTimer.current);
     setPosition(null);
+    setInitialPending(false);
     record(reason);
   }, [record]);
 
@@ -49,7 +51,10 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
     const frame = frameRef.current;
     const mobile = window.matchMedia?.('(hover: none) and (pointer: coarse) and (max-width: 1024px)');
     const viewport = window.visualViewport;
-    if (!frame || !mobile || !window.ResizeObserver) return;
+    if (!frame || !mobile || !window.ResizeObserver) {
+      setInitialPending(false);
+      return;
+    }
 
     function measure() {
       if (disabled.current) return;
@@ -69,6 +74,7 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
         lastStatus.current = status;
         record(status);
       }
+      if (readyAt.current !== null && Date.now() >= readyAt.current) setInitialPending(false);
       setPosition(status === 'On: replacement visible'
         ? { top: width + layout.imageOffset, left: layout.inset, right: layout.inset, height: layout.height }
         : null);
@@ -122,6 +128,9 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
 
   useEffect(() => () => clearTimeout(loadTimer.current), []);
 
+  const campaignClass = ['presave-campaign', prototype && 'presave-campaign--prototype',
+    initialPending && 'presave-campaign--initial-pending'].filter(Boolean).join(' ');
+
   return (
     <>
       {debug && (
@@ -130,7 +139,7 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
           <ol>{trace.map((entry, index) => <li key={index}>{entry}</li>)}</ol>
         </details>
       )}
-      <section className={prototype ? 'presave-campaign presave-campaign--prototype' : 'presave-campaign'} aria-labelledby="presave-title">
+      <section className={campaignClass} aria-labelledby="presave-title">
         <h1 id="presave-title" className="presave-visually-hidden">{name}</h1>
         {position && (
           <a className="presave-spotify-replacement" href={prototype.authorizationUrl}

@@ -221,3 +221,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 .presave-spotify-replacement svg { flex: 0 0 18px; width: 18px; height: 18px; }
+
+/* Show both actions together on first load in the opt-in phone preview. */
+@media (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  .presave-campaign--initial-pending iframe {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

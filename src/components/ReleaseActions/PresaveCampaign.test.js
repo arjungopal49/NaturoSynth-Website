@@ -40,7 +40,6 @@ function beginCampaign() {
   const frame = screen.getByTitle('Pre-save Test release on PUSH.fm');
   jest.spyOn(frame, 'getBoundingClientRect').mockReturnValue({ width: 350, height: 770 });
   fireEvent.load(frame);
-  act(() => jest.advanceTimersByTime(2500));
   return frame;
 }
 
@@ -51,6 +50,7 @@ function sendVisibility(value) {
 
 test('restores the native Spotify link after returning from its new tab or a history navigation', () => {
   beginCampaign();
+  act(() => jest.advanceTimersByTime(2500));
   expect(spotify()).toHaveAttribute('target', '_blank');
   fireEvent.click(spotify());
   sendVisibility('hidden');
@@ -64,9 +64,22 @@ test('restores the native Spotify link after returning from its new tab or a his
 
 test.each(['focus', 'load'])('keeps the overlay disabled after iframe %s', event => {
   const frame = beginCampaign();
+  act(() => jest.advanceTimersByTime(2500));
   fireEvent[event](frame);
   sendVisibility('hidden');
   sendVisibility('visible');
   fireEvent(window, new Event('pageshow'));
   expect(spotify()).not.toBeInTheDocument();
+});
+
+test('shows the campaign and the native action together after the first frame has settled', () => {
+  beginCampaign();
+  const section = screen.getByRole('region', { name: 'Test release' });
+  act(() => jest.advanceTimersByTime(2499));
+  expect(section).toHaveClass('presave-campaign--initial-pending');
+  expect(spotify()).not.toBeInTheDocument();
+
+  act(() => jest.advanceTimersByTime(1));
+  expect(section).not.toHaveClass('presave-campaign--initial-pending');
+  expect(spotify()).toBeInTheDocument();
 });
