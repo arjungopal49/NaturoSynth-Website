@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import useReleases from '../utils/useReleases';
 import { findReleaseBySlug, formatReleaseDate, getReleaseTime, getReleaseActions, isUpcoming, safeUrl, selectPromotedRelease } from '../utils/releases';
 import ReleaseActions from '../components/ReleaseActions/ReleaseActions';
+import PresaveCampaign from '../components/ReleaseActions/PresaveCampaign';
+import { getSpotifyPresavePrototype } from '../utils/spotifyPresavePrototype';
 import NotificationSignup from '../components/NotificationSignup/NotificationSignup';
 import NotificationShortcut from '../components/NotificationSignup/NotificationShortcut';
 import logo from '../data/Pictures/Icons/NSLogoWhite.png';
@@ -10,6 +12,7 @@ import './presave.css';
 
 export default function Presave() {
   const { slug } = useParams();
+  const { search } = useLocation();
   const { releases, isLoading, error, now } = useReleases();
   const release = slug ? findReleaseBySlug(releases, slug) : selectPromotedRelease(releases, now);
   const upcoming = release && isUpcoming(release, now);
@@ -18,6 +21,7 @@ export default function Presave() {
   // Promotional pages display any supported upcoming campaign immediately.
   // The existing admin embed preference still controls homepage/discography.
   const campaign = release && getReleaseActions({ ...release, embed_presave: true }, now).embed;
+  const spotifyPrototype = getSpotifyPresavePrototype(release, campaign, search);
   const notificationRef = useRef(null);
   const scrollRootRef = useRef(null);
   const notificationAvailable = !isLoading && (!slug || release);
@@ -46,11 +50,7 @@ export default function Presave() {
               slug && !release ?
                 <section className="presave-empty"><h1>Release not found</h1><p>This release link is unavailable.</p><Link to="/presave" className="presave-button">See latest release</Link></section> :
                 campaign ? (
-                  <section className="presave-campaign" aria-labelledby="presave-title">
-                    <h1 id="presave-title" className="presave-visually-hidden">{name}</h1>
-                    <iframe key={campaign} title={`Pre-save ${name} on PUSH.fm`} src={campaign}
-                      allow="encrypted-media" loading="eager" />
-                  </section>
+                  <PresaveCampaign key={campaign} campaign={campaign} name={name} prototype={spotifyPrototype} />
                 ) : release ? (
                   <section className="presave-release" aria-labelledby="presave-title">
                     <div className="presave-artwork">
