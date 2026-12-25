@@ -50,7 +50,8 @@ export default function Presave() {
               slug && !release ?
                 <section className="presave-empty"><h1>Release not found</h1><p>This release link is unavailable.</p><Link to="/presave" className="presave-button">See latest release</Link></section> :
                 campaign ? (
-                  <PresaveCampaign key={campaign} campaign={campaign} name={name} prototype={spotifyPrototype} />
+                  <PresaveCampaign key={campaign} campaign={campaign} name={name} prototype={spotifyPrototype}
+                    debug={Boolean(spotifyPrototype && new URLSearchParams(search).get('spotify-overlay-debug') === '1')} />
                 ) : release ? (
                   <section className="presave-release" aria-labelledby="presave-title">
                     <div className="presave-artwork">
