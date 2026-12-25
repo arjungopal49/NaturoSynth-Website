@@ -47,16 +47,18 @@ export default function PresaveCampaign({ campaign, name, prototype }) {
       setPosition(valid ? { top: width + layout.imageOffset, left: layout.inset, right: layout.inset, height: layout.height } : null);
     }
 
+    let frameFocusTimer;
     function checkFrameFocus() {
       // Focus may transfer to the iframe just after the parent's blur event.
-      setTimeout(() => {
+      clearTimeout(frameFocusTimer);
+      frameFocusTimer = setTimeout(() => {
         if (document.activeElement === frame) disarm();
       }, 0);
     }
 
-    function onVisibilityChange() {
-      if (document.visibilityState !== 'visible') disarm();
-    }
+    // A new tab or a back/forward cache restore can leave this same frame
+    // intact. Re-measure it on return without repeating the initial delay.
+    // Focus inside PUSH.fm and iframe navigation still invalidate the overlay.
 
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
@@ -64,8 +66,9 @@ export default function PresaveCampaign({ campaign, name, prototype }) {
     window.addEventListener('resize', measure);
     viewport?.addEventListener('resize', measure);
     window.addEventListener('blur', checkFrameFocus);
-    window.addEventListener('pagehide', disarm);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', measure);
+    window.addEventListener('pageshow', measure);
+    document.addEventListener('visibilitychange', measure);
     measure();
 
     return () => {
@@ -74,8 +77,10 @@ export default function PresaveCampaign({ campaign, name, prototype }) {
       window.removeEventListener('resize', measure);
       viewport?.removeEventListener('resize', measure);
       window.removeEventListener('blur', checkFrameFocus);
-      window.removeEventListener('pagehide', disarm);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', measure);
+      window.removeEventListener('pageshow', measure);
+      document.removeEventListener('visibilitychange', measure);
+      clearTimeout(frameFocusTimer);
     };
   }, [prototype, ready, disarm]);
 
@@ -87,7 +92,7 @@ export default function PresaveCampaign({ campaign, name, prototype }) {
       {position && (
         <a className="presave-spotify-replacement" href={prototype.authorizationUrl}
           target="_blank" rel="noopener noreferrer" aria-label="Pre-save on Spotify (opens in a new tab)"
-          style={position} onClick={() => setTimeout(disarm, 0)}>
+          style={position}>
           <FaSpotify aria-hidden="true" focusable="false" />
           <span>Pre-save on Spotify</span>
         </a>
