@@ -55,12 +55,12 @@ export default function PresaveCampaign({ campaign, name, prototype, debug = fal
       if (disabled.current) return;
       const { width, height } = frame.getBoundingClientRect();
       const { layout } = prototype;
+      const calibratedHeight = Math.abs(height - 750) <= 0.5 || Math.abs(height - 770) <= 0.5;
       let status = 'On: replacement visible';
       if (!mobile.matches) status = 'Off: viewport does not match the mobile layout';
       else if (document.visibilityState !== 'visible') status = 'Paused: page is in the background';
       else if (viewport && Math.abs(viewport.scale - 1) >= 0.01) status = 'Paused: page is zoomed';
-      else if (width < layout.minWidth - 0.5 || width > layout.maxWidth + 0.5 ||
-          Math.abs(height - 750) > 0.5 && Math.abs(height - 770) > 0.5) {
+      else if (width < layout.minWidth - 0.5 || width > layout.maxWidth + 0.5 || !calibratedHeight) {
         status = `Off: iframe size ${Math.round(width)} × ${Math.round(height)} is outside calibration`;
       } else if (readyAt.current === null) status = 'Waiting: campaign iframe has not loaded';
       else if (Date.now() < readyAt.current) status = 'Waiting: campaign layout settling';
