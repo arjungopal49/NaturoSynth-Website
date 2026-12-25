@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node tools/build-presave-preview.cjs",
   "rewrites": [
     { "source": "/presave", "destination": "/index.html" },
     { "source": "/presave/:slug", "destination": "/index.html" }

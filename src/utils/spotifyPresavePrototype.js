@@ -10,8 +10,10 @@ const spotifyPresavePrototypes = {
 
 export function getSpotifyPresavePrototype(release, campaign, search) {
   // A cross-origin iframe cannot report its current confirmation or error state.
-  // The overlay is deliberately restricted to an explicitly requested local test.
-  if (process.env.NODE_ENV !== 'development' ||
+  // The overlay is restricted to an explicitly requested local or preview test.
+  const previewHosts = (process.env.REACT_APP_PRESAVE_PREVIEW_HOSTS || '').split(',');
+  const previewHost = previewHosts.includes(window.location.hostname);
+  if ((process.env.NODE_ENV !== 'development' && !previewHost) ||
       new URLSearchParams(search).get('spotify-overlay-test') !== '1') return null;
 
   const config = spotifyPresavePrototypes[release?.slug];
