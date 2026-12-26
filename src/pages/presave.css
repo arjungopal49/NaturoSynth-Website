@@ -199,3 +199,33 @@
 @media (prefers-reduced-motion: reduce) {
   .presave-shortcut { animation: none; }
 }
+
+/* Native action on the verified initial PUSH.fm button rectangle. */
+.presave-campaign--spotify-override { position: relative; }
+.presave-page .presave-spotify-replacement {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background-color: #1db954;
+  border: 0;
+  border-radius: 9999px;
+  color: #fff;
+  font: 800 16px/16px Geneva, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.presave-spotify-replacement svg { flex: 0 0 18px; width: 18px; height: 18px; }
+
+/* Show both actions together on first load for the configured phone layout. */
+@media (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  .presave-campaign--initial-pending iframe {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
